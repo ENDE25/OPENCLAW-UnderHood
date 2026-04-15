@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenClaw — Technical Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo">
+        <div class="logo-claw">
+          <img src="openclaw.png" width="30" height="30" alt="OpenClaw" style="object-fit:contain;"/>
+        </div>
+        <span class="logo-text">openclaw</span>
+        <span class="logo-badge">architecture</span>
+      </div>
+    </div>
+    <div class="topbar-center">
+      <span class="slide-counter">
+        <span class="slide-current" id="slideNumber">01</span>
+        <span class="slide-sep">/</span>
+        <span class="slide-total">11</span>
+      </span>
+    </div>
+    <div class="topbar-right">
+      <div class="status-dot active"></div>
+      <span class="status-label">LIVE</span>
+    </div>
+  </header>
+
+  <!-- Main layout -->
+  <main class="main">
+
+    <!-- Left panel: slide content -->
+    <section class="panel-content" id="panelContent">
+
+      <!-- SLIDE 1 -->
+      <div class="slide active" data-slide="1">
+        <div class="slide-mascot">
+          <img src="openclaw.png" width="72" height="72" alt="OpenClaw" style="object-fit:contain;"/>
+        </div>
+        <div class="slide-tag">00 / intro</div>
+        <h1 class="slide-title">How OpenClaw<br/>works under the hood</h1>
+        <p class="slide-subtitle">Architecture &amp; technical flow</p>
+        <div class="slide-body">
+          <p class="lead">You already know what OpenClaw does and why it exists. Today we open the hood and look at what's inside — from the moment a message arrives on WhatsApp or Telegram to when the agent executes an action and responds.</p>
+          <div class="callout">
+            <span class="callout-icon">◎</span>
+            <span>The engineering decisions that make a stateless LLM behave like a persistent assistant</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2 -->
+      <div class="slide" data-slide="2">
+        <div class="slide-tag">01 / core concept</div>
+        <h1 class="slide-title">One process,<br/>many channels,<br/>one agent</h1>
+        <div class="slide-body">
+          <p>OpenClaw is a <strong>Node.js daemon</strong> running continuously on hardware you control — a Mac Mini, a VPS, a home server.</p>
+          <ul class="points">
+            <li>
+              <span class="point-dot"></span>
+              <span>Single process connects to all messaging channels</span>
+            </li>
+            <li>
+              <span class="point-dot"></span>
+              <span>WhatsApp, Telegram, Slack, Discord, iMessage — 50+ adapters</span>
+            </li>
+            <li>
+              <span class="point-dot"></span>
+              <span>The agent is the <em>same</em> across all of them: same state, same tools, same memory</span>
+            </li>
+          </ul>
+          <div class="callout">
+            <span class="callout-icon">◎</span>
+            <span>Not independent chatbots per channel. One brain, many mouths.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 3 -->
+      <div class="slide" data-slide="3">
+        <div class="slide-tag">02 / architecture</div>
+        <h1 class="slide-title">Hub-and-spoke<br/>architecture</h1>
+        <div class="slide-body">
+          <p>The hub is the <strong>Gateway</strong> — a WebSocket server listening on port <code>18789</code>, bound to <code>localhost</code>.</p>
+          <ul class="points">
+            <li>
+              <span class="point-dot accent-channels"></span>
+              <span><strong>Channel bridges</strong> — messaging platform adapters</span>
+            </li>
+            <li>
+              <span class="point-dot accent-control"></span>
+              <span><strong>Control clients</strong> — desktop app, CLI, admin web UI</span>
+            </li>
+            <li>
+              <span class="point-dot accent-nodes"></span>
+              <span><strong>Nodes</strong> — devices exposing local capabilities (camera, screen, location)</span>
+            </li>
+          </ul>
+          <p class="meta">Each client connects to the same WebSocket server, declares its role on handshake, and the Gateway routes accordingly.</p>
+        </div>
+      </div>
+
+      <!-- SLIDE 4 -->
+      <div class="slide" data-slide="4">
+        <div class="slide-tag">03 / message lifecycle</div>
+        <h1 class="slide-title">A message's<br/>journey</h1>
+        <div class="slide-body">
+          <div class="flow-steps">
+            <div class="flow-step active" data-step="1">
+              <span class="step-num">01</span>
+              <div class="step-content">
+                <strong>Channel Bridge</strong>
+                <span>Normalizes the message into a unified internal envelope — sender, content, attachments, thread context</span>
+              </div>
+            </div>
+            <div class="flow-step" data-step="2">
+              <span class="step-num">02</span>
+              <div class="step-content">
+                <strong>Session Resolution</strong>
+                <span>Gateway maps the message to a session: <code>main</code>, <code>group</code>, or <code>isolated</code></span>
+              </div>
+            </div>
+            <div class="flow-step" data-step="3">
+              <span class="step-num">03</span>
+              <div class="step-content">
+                <strong>Lane Queue</strong>
+                <span>FIFO queue with concurrency control — one active run per session by default, avoiding race conditions</span>
+              </div>
+            </div>
+            <div class="flow-step" data-step="4">
+              <span class="step-num">04</span>
+              <div class="step-content">
+                <strong>Agent Runtime</strong>
+                <span>Loads context, invokes the model, executes tools, persists updated state</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 5 -->
+      <div class="slide" data-slide="5">
+        <div class="slide-tag">04 / prompt assembly</div>
+        <h1 class="slide-title">What the<br/>model sees</h1>
+        <div class="slide-body">
+          <p>A fresh <strong>system prompt is assembled every turn</strong> from multiple workspace files:</p>
+          <div class="file-list">
+            <div class="file-item"><span class="file-name">SOUL.md</span><span class="file-desc">Personality, tone, behavioral limits</span></div>
+            <div class="file-item"><span class="file-name">AGENTS.md</span><span class="file-desc">Operational instructions, routing rules, security policies</span></div>
+            <div class="file-item"><span class="file-name">USER.md</span><span class="file-desc">Human context: name, timezone, preferences</span></div>
+            <div class="file-item"><span class="file-name">TOOLS.md</span><span class="file-desc">Environment notes — SSH hosts, device configs</span></div>
+            <div class="file-item"><span class="file-name">MEMORY.md</span><span class="file-desc">Learned patterns, distilled over time</span></div>
+            <div class="file-item"><span class="file-name">IDENTITY.md</span><span class="file-desc">Name, emoji, avatar</span></div>
+          </div>
+          <div class="token-bar">
+            <span class="token-label">Limits</span>
+            <span class="token-item"><code>bootstrapMaxChars</code> 20k / file</span>
+            <span class="token-item"><code>bootstrapTotalMaxChars</code> 150k total</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 6 -->
+      <div class="slide" data-slide="6">
+        <div class="slide-tag">05 / agentic loop</div>
+        <h1 class="slide-title">The agentic<br/>loop</h1>
+        <div class="slide-body">
+          <p>The standard agent pattern, with OpenClaw's control layers on top.</p>
+          <ul class="points">
+            <li>
+              <span class="point-dot accent-model"></span>
+              <span>Model responds with <strong>text</strong> (done) or a <strong>tool call</strong> (continue)</span>
+            </li>
+            <li>
+              <span class="point-dot accent-tools"></span>
+              <span>OpenClaw executes the tool, appends result to history, re-sends to model</span>
+            </li>
+            <li>
+              <span class="point-dot"></span>
+              <span>Repeats until text-only response or 600s timeout</span>
+            </li>
+          </ul>
+          <div class="callout">
+            <span class="callout-icon">↺</span>
+            <span>Responses stream token-by-token back to the channel — the user sees the answer as it's generated</span>
+          </div>
+          <p class="meta">Model-agnostic: Anthropic, OpenAI, local models. Key rotation built in.</p>
+        </div>
+      </div>
+
+      <!-- SLIDE 7 -->
+      <div class="slide" data-slide="7">
+        <div class="slide-tag">06 / tools &amp; sandbox</div>
+        <h1 class="slide-title">What the agent<br/>can do — and<br/>how to limit it</h1>
+        <div class="slide-body">
+          <div class="tool-grid">
+            <div class="tool-chip">shell exec</div>
+            <div class="tool-chip">file r/w</div>
+            <div class="tool-chip">browser (CDP)</div>
+            <div class="tool-chip">cron jobs</div>
+            <div class="tool-chip">webhooks</div>
+            <div class="tool-chip">canvas</div>
+            <div class="tool-chip">MCP</div>
+            <div class="tool-chip">skills</div>
+          </div>
+          <p><strong>Docker sandboxing</strong> — tool execution inside an isolated container, not the host.</p>
+          <div class="sandbox-modes">
+            <div class="mode-item"><code>off</code><span>Everything on host</span></div>
+            <div class="mode-item"><code>non-main</code><span>Non-main sessions sandboxed</span></div>
+            <div class="mode-item"><code>all</code><span>Everything sandboxed</span></div>
+          </div>
+          <p class="meta warning">Default: no network, no write access to root fs, isolated workspace. Not a perfect sandbox — reduces blast radius, not an absolute limit.</p>
+        </div>
+      </div>
+
+      <!-- SLIDE 8 -->
+      <div class="slide" data-slide="8">
+        <div class="slide-tag">07 / memory</div>
+        <h1 class="slide-title">How a stateless<br/>model remembers</h1>
+        <div class="slide-body">
+          <div class="memory-levels">
+            <div class="memory-level">
+              <div class="level-num">L1</div>
+              <div class="level-content">
+                <strong>Session history</strong>
+                <span>Full conversation in JSONL on disk, replayed every turn</span>
+              </div>
+            </div>
+            <div class="memory-level">
+              <div class="level-num">L2</div>
+              <div class="level-content">
+                <strong>Disk memory</strong>
+                <span>Daily Markdown notes → distilled to MEMORY.md. Hybrid retrieval: vector search + SQLite FTS5</span>
+              </div>
+            </div>
+            <div class="memory-level">
+              <div class="level-num">L3</div>
+              <div class="level-content">
+                <strong>Compaction</strong>
+                <span>When history exceeds context window, oldest turns are summarized. Keeps ~20k tokens of recent messages intact</span>
+              </div>
+            </div>
+          </div>
+          <p class="meta warning">Compaction invalidates Anthropic's prompt cache — each unnecessary compaction is a reliability and cost problem.</p>
+        </div>
+      </div>
+
+      <!-- SLIDE 9 -->
+      <div class="slide" data-slide="9">
+        <div class="slide-tag">08 / extensibility</div>
+        <h1 class="slide-title">Extending<br/>without touching<br/>the core</h1>
+        <div class="slide-body">
+          <p>OpenClaw is <strong>plugin-first</strong>. Core is ~8MB after the 2026 refactor. Even model providers are external packages.</p>
+          <ul class="points">
+            <li>
+              <span class="point-dot accent-channels"></span>
+              <span><strong>Skills</strong> — <code>SKILL.md</code> + optional scripts. 5,400+ on ClawHub. Model reads full content only when relevant.</span>
+            </li>
+            <li>
+              <span class="point-dot accent-control"></span>
+              <span><strong>Channel plugins</strong> — adapters for new messaging platforms</span>
+            </li>
+            <li>
+              <span class="point-dot accent-model"></span>
+              <span><strong>Provider plugins</strong> — new model APIs or local inference engines</span>
+            </li>
+            <li>
+              <span class="point-dot accent-memory"></span>
+              <span><strong>Memory plugins</strong> — alternative backends (vector stores, knowledge graphs)</span>
+            </li>
+          </ul>
+          <p class="meta">Plugin discovery: loader scans for <code>openclaw.extensions</code> in <code>package.json</code>, validates schemas, hot-loads.</p>
+        </div>
+      </div>
+
+      <!-- SLIDE 10 -->
+      <div class="slide" data-slide="10">
+        <div class="slide-tag">09 / security</div>
+        <h1 class="slide-title">Where the<br/>real risks are</h1>
+        <div class="slide-body">
+          <div class="callout warning">
+            <span class="callout-icon">⚠</span>
+            <span>Feb 2026 — CVE-2026-25253 (CVSS 8.8). RCE with one click from a malicious page. 30,000+ exposed instances. Default bind was <code>0.0.0.0</code>.</span>
+          </div>
+          <p>Everything that makes it powerful is exactly what makes it dangerous: shell, filesystem, browser, email, external services.</p>
+          <p><strong>Trust hierarchy:</strong> Operator → Gateway config → Allowed peers → AI model → Untrusted content</p>
+          <p><strong>Hardening baseline:</strong></p>
+          <ul class="points">
+            <li><span class="point-dot"></span><span>Gateway bound to loopback only</span></li>
+            <li><span class="point-dot"></span><span>Remote access via SSH tunnel or Tailscale</span></li>
+            <li><span class="point-dot"></span><span>Sandboxing enabled + tool allowlists</span></li>
+            <li><span class="point-dot"></span><span>Credentials in plaintext at <code>~/.openclaw/</code> — protect accordingly</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SLIDE 11 -->
+      <div class="slide" data-slide="11">
+        <div class="slide-tag">10 / summary</div>
+        <h1 class="slide-title">The full picture</h1>
+        <div class="slide-body">
+          <div class="summary-flow">
+            <div class="sf-item">Platform message</div>
+            <div class="sf-arrow">→</div>
+            <div class="sf-item">Channel bridge normalizes</div>
+            <div class="sf-arrow">→</div>
+            <div class="sf-item">Gateway routes to session</div>
+            <div class="sf-arrow">→</div>
+            <div class="sf-item">Lane Queue serializes</div>
+            <div class="sf-arrow">→</div>
+            <div class="sf-item">Agent Runtime assembles prompt</div>
+            <div class="sf-arrow">→</div>
+            <div class="sf-item">Agentic loop (model ↔ tools)</div>
+            <div class="sf-arrow">→</div>
+            <div class="sf-item">Streaming response back to channel</div>
+          </div>
+          <div class="callout">
+            <span class="callout-icon">◎</span>
+            <span>Key decision: separation of control plane (lightweight Gateway, one process, one host) from inference plane (any provider, anywhere). Simple file-based persistence. A stateless model behaving like a persistent assistant.</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Middle panel: file tree -->
+    <section class="panel-filetree" id="panelFiletree">
+      <div class="ft-header">
+        <span class="ft-title">EXPLORER</span>
+        <div class="ft-tabs">
+          <button class="ft-tab active" data-tree="source">source</button>
+          <button class="ft-tab" data-tree="workspace">~/.openclaw</button>
+        </div>
+      </div>
+      <div class="ft-body" id="ftBody"></div>
+    </section>
+
+    <!-- Right panel: diagram -->
+    <section class="panel-diagram" id="panelDiagram">
+      <div class="diagram-container">
+        <svg id="diagram" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+          <!-- Connections (drawn behind nodes) -->
+          <g id="connections"></g>
+          <!-- Nodes -->
+          <g id="nodes"></g>
+          <!-- Labels -->
+          <g id="labels"></g>
+        </svg>
+      </div>
+      <!-- Diagram legend -->
+      <div class="diagram-legend" id="diagramLegend"></div>
+    </section>
+
+  </main>
+
+  <!-- Bottom navigation -->
+  <nav class="nav">
+    <button class="nav-btn" id="btnPrev" disabled>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      prev
+    </button>
+    <div class="nav-dots" id="navDots"></div>
+    <button class="nav-btn" id="btnNext">
+      next
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+
+  <script src="presentation.js"></script>
+</body>
+</html>
