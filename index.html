@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpenClaw — Technical Architecture</title>
+  <title>OpenClaw - Technical Architecture</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -50,7 +50,7 @@
         <h1 class="slide-title">How OpenClaw<br/>works under the hood</h1>
         <p class="slide-subtitle">Architecture &amp; technical flow</p>
         <div class="slide-body">
-          <p class="lead">You already know what OpenClaw does and why it exists. Today we open the hood and look at what's inside — from the moment a message arrives on WhatsApp or Telegram to when the agent executes an action and responds.</p>
+          <p class="lead">You already know what OpenClaw does and why it exists. Today we open the hood and look at what's inside; from the moment a message arrives on WhatsApp or Telegram to when the agent executes an action and responds.</p>
           <div class="callout">
             <span class="callout-icon">◎</span>
             <span>The engineering decisions that make a stateless LLM behave like a persistent assistant</span>
@@ -63,7 +63,7 @@
         <div class="slide-tag">01 / core concept</div>
         <h1 class="slide-title">One process,<br/>many channels,<br/>one agent</h1>
         <div class="slide-body">
-          <p>OpenClaw is a <strong>Node.js daemon</strong> running continuously on hardware you control — a Mac Mini, a VPS, a home server.</p>
+          <p>OpenClaw is a <strong>Node.js daemon</strong> running continuously on hardware you control: a Mac Mini, a VPS, a home server.</p>
           <ul class="points">
             <li>
               <span class="point-dot"></span>
@@ -71,7 +71,7 @@
             </li>
             <li>
               <span class="point-dot"></span>
-              <span>WhatsApp, Telegram, Slack, Discord, iMessage — 50+ adapters</span>
+              <span>WhatsApp, Telegram, Slack, Discord, iMessage - 50+ adapters</span>
             </li>
             <li>
               <span class="point-dot"></span>
@@ -90,19 +90,19 @@
         <div class="slide-tag">02 / architecture</div>
         <h1 class="slide-title">Hub-and-spoke<br/>architecture</h1>
         <div class="slide-body">
-          <p>The hub is the <strong>Gateway</strong> — a WebSocket server listening on port <code>18789</code>, bound to <code>localhost</code>.</p>
+          <p>The hub is the <strong>Gateway</strong> - a WebSocket server listening on port <code>18789</code>, bound to <code>localhost</code>.</p>
           <ul class="points">
-            <li>
+            <li data-category="channels">
               <span class="point-dot accent-channels"></span>
-              <span><strong>Channel bridges</strong> — messaging platform adapters</span>
+              <span><strong>Channel bridges</strong> - messaging platform adapters</span>
             </li>
-            <li>
+            <li data-category="control">
               <span class="point-dot accent-control"></span>
-              <span><strong>Control clients</strong> — desktop app, CLI, admin web UI</span>
+              <span><strong>Control clients</strong> - desktop app, CLI, admin web UI</span>
             </li>
-            <li>
+            <li data-category="nodes">
               <span class="point-dot accent-nodes"></span>
-              <span><strong>Nodes</strong> — devices exposing local capabilities (camera, screen, location)</span>
+              <span><strong>Nodes</strong> - devices exposing local capabilities (camera, screen, location)</span>
             </li>
           </ul>
           <p class="meta">Each client connects to the same WebSocket server, declares its role on handshake, and the Gateway routes accordingly.</p>
@@ -115,11 +115,11 @@
         <h1 class="slide-title">A message's<br/>journey</h1>
         <div class="slide-body">
           <div class="flow-steps">
-            <div class="flow-step active" data-step="1">
+            <div class="flow-step" data-step="1">
               <span class="step-num">01</span>
               <div class="step-content">
                 <strong>Channel Bridge</strong>
-                <span>Normalizes the message into a unified internal envelope — sender, content, attachments, thread context</span>
+                <span>Normalizes the message into a unified internal envelope - sender, content, attachments, thread context</span>
               </div>
             </div>
             <div class="flow-step" data-step="2">
@@ -133,7 +133,7 @@
               <span class="step-num">03</span>
               <div class="step-content">
                 <strong>Lane Queue</strong>
-                <span>FIFO queue with concurrency control — one active run per session by default, avoiding race conditions</span>
+                <span>FIFO queue with concurrency control - one active run per session by default, avoiding race conditions</span>
               </div>
             </div>
             <div class="flow-step" data-step="4">
@@ -157,7 +157,7 @@
             <div class="file-item"><span class="file-name">SOUL.md</span><span class="file-desc">Personality, tone, behavioral limits</span></div>
             <div class="file-item"><span class="file-name">AGENTS.md</span><span class="file-desc">Operational instructions, routing rules, security policies</span></div>
             <div class="file-item"><span class="file-name">USER.md</span><span class="file-desc">Human context: name, timezone, preferences</span></div>
-            <div class="file-item"><span class="file-name">TOOLS.md</span><span class="file-desc">Environment notes — SSH hosts, device configs</span></div>
+            <div class="file-item"><span class="file-name">TOOLS.md</span><span class="file-desc">Environment notes - SSH hosts, device configs</span></div>
             <div class="file-item"><span class="file-name">MEMORY.md</span><span class="file-desc">Learned patterns, distilled over time</span></div>
             <div class="file-item"><span class="file-name">IDENTITY.md</span><span class="file-desc">Name, emoji, avatar</span></div>
           </div>
@@ -191,7 +191,7 @@
           </ul>
           <div class="callout">
             <span class="callout-icon">↺</span>
-            <span>Responses stream token-by-token back to the channel — the user sees the answer as it's generated</span>
+            <span>Responses stream token-by-token back to the channel - the user sees the answer as it's generated</span>
           </div>
           <p class="meta">Model-agnostic: Anthropic, OpenAI, local models. Key rotation built in.</p>
         </div>
@@ -200,7 +200,7 @@
       <!-- SLIDE 7 -->
       <div class="slide" data-slide="7">
         <div class="slide-tag">06 / tools &amp; sandbox</div>
-        <h1 class="slide-title">What the agent<br/>can do — and<br/>how to limit it</h1>
+        <h1 class="slide-title">What the agent<br/>can do - and<br/>how to limit it</h1>
         <div class="slide-body">
           <div class="tool-grid">
             <div class="tool-chip">shell exec</div>
@@ -212,13 +212,13 @@
             <div class="tool-chip">MCP</div>
             <div class="tool-chip">skills</div>
           </div>
-          <p><strong>Docker sandboxing</strong> — tool execution inside an isolated container, not the host.</p>
+          <p><strong>Docker sandboxing</strong> - tool execution inside an isolated container, not the host.</p>
           <div class="sandbox-modes">
             <div class="mode-item"><code>off</code><span>Everything on host</span></div>
             <div class="mode-item"><code>non-main</code><span>Non-main sessions sandboxed</span></div>
             <div class="mode-item"><code>all</code><span>Everything sandboxed</span></div>
           </div>
-          <p class="meta warning">Default: no network, no write access to root fs, isolated workspace. Not a perfect sandbox — reduces blast radius, not an absolute limit.</p>
+          <p class="meta warning">Default: no network, no write access to root fs, isolated workspace. Not a perfect sandbox - reduces blast radius, not an absolute limit.</p>
         </div>
       </div>
 
@@ -228,21 +228,21 @@
         <h1 class="slide-title">How a stateless<br/>model remembers</h1>
         <div class="slide-body">
           <div class="memory-levels">
-            <div class="memory-level">
+            <div class="memory-level" data-level="1">
               <div class="level-num">L1</div>
               <div class="level-content">
                 <strong>Session history</strong>
                 <span>Full conversation in JSONL on disk, replayed every turn</span>
               </div>
             </div>
-            <div class="memory-level">
+            <div class="memory-level" data-level="2">
               <div class="level-num">L2</div>
               <div class="level-content">
                 <strong>Disk memory</strong>
                 <span>Daily Markdown notes → distilled to MEMORY.md. Hybrid retrieval: vector search + SQLite FTS5</span>
               </div>
             </div>
-            <div class="memory-level">
+            <div class="memory-level" data-level="3">
               <div class="level-num">L3</div>
               <div class="level-content">
                 <strong>Compaction</strong>
@@ -250,7 +250,7 @@
               </div>
             </div>
           </div>
-          <p class="meta warning">Compaction invalidates Anthropic's prompt cache — each unnecessary compaction is a reliability and cost problem.</p>
+          <p class="meta warning">Compaction invalidates Anthropic's prompt cache - each unnecessary compaction is a reliability and cost problem.</p>
         </div>
       </div>
 
@@ -261,21 +261,21 @@
         <div class="slide-body">
           <p>OpenClaw is <strong>plugin-first</strong>. Core is ~8MB after the 2026 refactor. Even model providers are external packages.</p>
           <ul class="points">
-            <li>
-              <span class="point-dot accent-channels"></span>
-              <span><strong>Skills</strong> — <code>SKILL.md</code> + optional scripts. 5,400+ on ClawHub. Model reads full content only when relevant.</span>
-            </li>
-            <li>
+            <li data-plugin="skills">
               <span class="point-dot accent-control"></span>
-              <span><strong>Channel plugins</strong> — adapters for new messaging platforms</span>
+              <span><strong>Skills</strong> - <code>SKILL.md</code> + optional scripts. 5,400+ on ClawHub. Model reads full content only when relevant.</span>
             </li>
-            <li>
+            <li data-plugin="channels">
+              <span class="point-dot accent-channels"></span>
+              <span><strong>Channel plugins</strong> - adapters for new messaging platforms</span>
+            </li>
+            <li data-plugin="providers">
               <span class="point-dot accent-model"></span>
-              <span><strong>Provider plugins</strong> — new model APIs or local inference engines</span>
+              <span><strong>Provider plugins</strong> - new model APIs or local inference engines</span>
             </li>
-            <li>
+            <li data-plugin="memory">
               <span class="point-dot accent-memory"></span>
-              <span><strong>Memory plugins</strong> — alternative backends (vector stores, knowledge graphs)</span>
+              <span><strong>Memory plugins</strong> - alternative backends (vector stores, knowledge graphs)</span>
             </li>
           </ul>
           <p class="meta">Plugin discovery: loader scans for <code>openclaw.extensions</code> in <code>package.json</code>, validates schemas, hot-loads.</p>
@@ -289,7 +289,7 @@
         <div class="slide-body">
           <div class="callout warning">
             <span class="callout-icon">⚠</span>
-            <span>Feb 2026 — CVE-2026-25253 (CVSS 8.8). RCE with one click from a malicious page. 30,000+ exposed instances. Default bind was <code>0.0.0.0</code>.</span>
+            <span>Feb 2026 - CVE-2026-25253 (CVSS 8.8). RCE with one click from a malicious page. 30,000+ exposed instances. Default bind was <code>0.0.0.0</code>.</span>
           </div>
           <p>Everything that makes it powerful is exactly what makes it dangerous: shell, filesystem, browser, email, external services.</p>
           <p><strong>Trust hierarchy:</strong> Operator → Gateway config → Allowed peers → AI model → Untrusted content</p>
@@ -298,7 +298,7 @@
             <li><span class="point-dot"></span><span>Gateway bound to loopback only</span></li>
             <li><span class="point-dot"></span><span>Remote access via SSH tunnel or Tailscale</span></li>
             <li><span class="point-dot"></span><span>Sandboxing enabled + tool allowlists</span></li>
-            <li><span class="point-dot"></span><span>Credentials in plaintext at <code>~/.openclaw/</code> — protect accordingly</span></li>
+            <li><span class="point-dot"></span><span>Credentials in plaintext at <code>~/.openclaw/</code> - protect accordingly</span></li>
           </ul>
         </div>
       </div>
@@ -309,19 +309,19 @@
         <h1 class="slide-title">The full picture</h1>
         <div class="slide-body">
           <div class="summary-flow">
-            <div class="sf-item">Platform message</div>
+            <div class="sf-item" data-step="1">Platform message</div>
             <div class="sf-arrow">→</div>
-            <div class="sf-item">Channel bridge normalizes</div>
+            <div class="sf-item" data-step="2">Channel bridge normalizes</div>
             <div class="sf-arrow">→</div>
-            <div class="sf-item">Gateway routes to session</div>
+            <div class="sf-item" data-step="3">Gateway routes to session</div>
             <div class="sf-arrow">→</div>
-            <div class="sf-item">Lane Queue serializes</div>
+            <div class="sf-item" data-step="4">Lane Queue serializes</div>
             <div class="sf-arrow">→</div>
-            <div class="sf-item">Agent Runtime assembles prompt</div>
+            <div class="sf-item" data-step="5">Agent Runtime assembles prompt</div>
             <div class="sf-arrow">→</div>
-            <div class="sf-item">Agentic loop (model ↔ tools)</div>
+            <div class="sf-item" data-step="6">Agentic loop (model ↔ tools)</div>
             <div class="sf-arrow">→</div>
-            <div class="sf-item">Streaming response back to channel</div>
+            <div class="sf-item" data-step="7">Streaming response back to channel</div>
           </div>
           <div class="callout">
             <span class="callout-icon">◎</span>

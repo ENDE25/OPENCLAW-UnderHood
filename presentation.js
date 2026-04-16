@@ -231,6 +231,259 @@ const SLIDE_STATES = [
   },
 ];
 
+// ── Slide 3 category sub-states ─────────────────────────────────────────────
+let slide3ActiveCategory    = null;
+let fileTreeHighlightsOverride = null;
+
+const SLIDE3_CATEGORY_STATES = {
+  channels: {
+    diagram: {
+      nodes:        ['gateway', 'whatsapp', 'telegram', 'slack', 'desktop', 'webui', 'node_mac', 'node_ios'],
+      conns:        ['gw_whatsapp', 'gw_telegram', 'gw_slack', 'gw_desktop', 'gw_webui', 'gw_node_mac', 'gw_node_ios'],
+      active_nodes: ['gateway', 'whatsapp', 'telegram', 'slack'],
+      active_conns: ['gw_whatsapp', 'gw_telegram', 'gw_slack'],
+      legend: [
+        { col: C.channels, label: 'Channel bridges' },
+        { col: C.channels, label: 'WhatsApp · Telegram · Slack · 50+ more' },
+      ],
+    },
+    tree: new Set(['src-channels', 'src-channels-transport', 'src-channels-web', 'src-channels-plugins', 'extensions', 'ext-whatsapp', 'ext-telegram', 'ext-slack']),
+  },
+  control: {
+    diagram: {
+      nodes:        ['gateway', 'whatsapp', 'telegram', 'slack', 'desktop', 'webui', 'node_mac', 'node_ios'],
+      conns:        ['gw_whatsapp', 'gw_telegram', 'gw_slack', 'gw_desktop', 'gw_webui', 'gw_node_mac', 'gw_node_ios'],
+      active_nodes: ['gateway', 'desktop', 'webui'],
+      active_conns: ['gw_desktop', 'gw_webui'],
+      legend: [
+        { col: C.control, label: 'Control clients' },
+        { col: C.control, label: 'Desktop app · CLI · Web UI admin' },
+      ],
+    },
+    tree: new Set(['src-gateway', 'src-gateway-ctrl', 'apps', 'app-macos', 'app-ios', 'app-android']),
+  },
+  nodes: {
+    diagram: {
+      nodes:        ['gateway', 'whatsapp', 'telegram', 'slack', 'desktop', 'webui', 'node_mac', 'node_ios'],
+      conns:        ['gw_whatsapp', 'gw_telegram', 'gw_slack', 'gw_desktop', 'gw_webui', 'gw_node_mac', 'gw_node_ios'],
+      active_nodes: ['gateway', 'node_mac', 'node_ios'],
+      active_conns: ['gw_node_mac', 'gw_node_ios'],
+      legend: [
+        { col: C.nodes, label: 'Nodes (devices)' },
+        { col: C.nodes, label: 'macOS · iOS · Android · headless' },
+      ],
+    },
+    tree: new Set(['apps', 'app-macos', 'app-ios', 'app-android']),
+  },
+};
+
+// ── Slide 11 summary step sub-states ────────────────────────────────────────
+let slide11ActiveStep = null;
+
+const SLIDE11_ALL_NODES = Object.keys(NODES);
+const SLIDE11_ALL_CONNS = Object.keys(CONNECTIONS);
+
+const SLIDE11_STEP_STATES = {
+  1: {
+    diagram: {
+      nodes: SLIDE11_ALL_NODES, conns: SLIDE11_ALL_CONNS,
+      active_nodes: ['whatsapp', 'telegram', 'slack'],
+      active_conns: [],
+      legend: [{ col: C.channels, label: 'Incoming message from the platform' }],
+    },
+    tree: new Set(['src-channels', 'extensions', 'ext-whatsapp', 'ext-telegram', 'ext-slack']),
+  },
+  2: {
+    diagram: {
+      nodes: SLIDE11_ALL_NODES, conns: SLIDE11_ALL_CONNS,
+      active_nodes: ['whatsapp', 'telegram', 'slack', 'gateway'],
+      active_conns: ['gw_whatsapp', 'gw_telegram', 'gw_slack'],
+      legend: [{ col: C.channels, label: 'Channel bridge normalises to internal envelope' }],
+    },
+    tree: new Set(['src-channels', 'src-channels-transport', 'src-channels-web', 'extensions', 'ext-whatsapp', 'ext-telegram', 'ext-slack']),
+  },
+  3: {
+    diagram: {
+      nodes: SLIDE11_ALL_NODES, conns: SLIDE11_ALL_CONNS,
+      active_nodes: ['gateway'],
+      active_conns: [],
+      legend: [{ col: C.gateway, label: 'Session resolution: main · group · isolated' }],
+    },
+    tree: new Set(['src-gateway', 'src-sessions', 'src-sessions-mgr', 'src-routing']),
+  },
+  4: {
+    diagram: {
+      nodes: SLIDE11_ALL_NODES, conns: SLIDE11_ALL_CONNS,
+      active_nodes: ['gateway', 'queue'],
+      active_conns: ['gw_queue'],
+      legend: [{ col: C.gateway, label: 'Lane Queue — FIFO, one run per session' }],
+    },
+    tree: new Set(['src-sessions', 'src-sessions-lane']),
+  },
+  5: {
+    diagram: {
+      nodes: SLIDE11_ALL_NODES, conns: SLIDE11_ALL_CONNS,
+      active_nodes: ['gateway', 'model', 'memory', 'skills'],
+      active_conns: ['gw_model', 'gw_memory', 'gw_skills'],
+      legend: [{ col: C.model, label: 'Prompt assembled from workspace + memory' }],
+    },
+    tree: new Set(['src-bootstrap', 'src-bootstrap-builder', 'src-bootstrap-ws', 'ws-dir', 'ws-soul', 'ws-agents', 'ws-memory', 'src-memory-sdk']),
+  },
+  6: {
+    diagram: {
+      nodes: SLIDE11_ALL_NODES, conns: SLIDE11_ALL_CONNS,
+      active_nodes: ['model', 'tools', 'sandbox'],
+      active_conns: ['model_tools', 'tools_sandbox'],
+      legend: [{ col: C.model, label: 'Model ↔ tools loop until text response' }],
+    },
+    tree: new Set(['src-agents', 'src-agents-runner', 'src-agents-loop', 'src-agents-tools', 'src-tools-exec', 'src-tools-fs', 'src-tools-browser', 'dockerfile']),
+  },
+  7: {
+    diagram: {
+      nodes: SLIDE11_ALL_NODES, conns: SLIDE11_ALL_CONNS,
+      active_nodes: ['gateway', 'whatsapp', 'telegram', 'slack', 'desktop'],
+      active_conns: ['gw_whatsapp', 'gw_telegram', 'gw_slack', 'gw_desktop'],
+      legend: [{ col: C.channels, label: 'Response streamed token-by-token to channel' }],
+    },
+    tree: new Set(['src-channels', 'src-channels-transport', 'src-gateway']),
+  },
+};
+
+// ── Slide 9 extensibility plugin sub-states ──────────────────────────────────
+let slide9ActivePlugin = null;
+
+const SLIDE9_BASE = {
+  nodes: ['gateway', 'skills', 'whatsapp', 'telegram', 'model'],
+  conns: ['gw_skills', 'gw_whatsapp', 'gw_telegram', 'gw_model'],
+};
+
+const SLIDE9_PLUGIN_STATES = {
+  skills: {
+    diagram: {
+      ...SLIDE9_BASE,
+      active_nodes: ['gateway', 'skills'],
+      active_conns: ['gw_skills'],
+      legend: [{ col: C.control, label: 'Skills — SKILL.md + scripts, hot-loaded' }],
+    },
+    tree: new Set(['skills', 'skill-github', 'skill-github-md', 'skill-notion', 'skill-coding', 'ws-skills', 'oc-skills']),
+  },
+  channels: {
+    diagram: {
+      ...SLIDE9_BASE,
+      active_nodes: ['gateway', 'whatsapp', 'telegram'],
+      active_conns: ['gw_whatsapp', 'gw_telegram'],
+      legend: [{ col: C.channels, label: 'Channel plugins — messaging platform adapters' }],
+    },
+    tree: new Set(['src-channels', 'src-channels-plugins', 'extensions', 'ext-whatsapp', 'ext-telegram', 'ext-slack', 'packages', 'pkg-plugin-sdk']),
+  },
+  providers: {
+    diagram: {
+      ...SLIDE9_BASE,
+      active_nodes: ['gateway', 'model'],
+      active_conns: ['gw_model'],
+      legend: [{ col: C.model, label: 'Provider plugins — Anthropic, OpenAI, local' }],
+    },
+    tree: new Set(['extensions', 'ext-anthropic', 'ext-openai', 'packages', 'pkg-plugin-sdk']),
+  },
+  memory: {
+    diagram: {
+      ...SLIDE9_BASE,
+      active_nodes: ['gateway'],
+      active_conns: [],
+      legend: [{ col: C.memory, label: 'Memory plugins — alternative backends' }],
+    },
+    tree: new Set(['src-memory-sdk', 'src-memory-store', 'src-memory-search', 'extensions', 'ext-memory', 'packages', 'pkg-memory-sdk']),
+  },
+};
+
+// ── Slide 8 memory level sub-states ─────────────────────────────────────────
+let slide8ActiveLevel = null;
+
+const SLIDE8_BASE = {
+  nodes: ['gateway', 'model', 'memory'],
+  conns: ['gw_model', 'gw_memory'],
+};
+
+const SLIDE8_LEVEL_STATES = {
+  1: {
+    diagram: {
+      ...SLIDE8_BASE,
+      active_nodes: ['memory', 'model'],
+      active_conns: ['gw_memory'],
+      legend: [{ col: C.memory, label: 'Session history — JSONL replayed every turn' }],
+    },
+    tree: new Set(['oc-sessions', 'oc-session-main', 'src-memory-sdk', 'src-memory-store']),
+  },
+  2: {
+    diagram: {
+      ...SLIDE8_BASE,
+      active_nodes: ['memory', 'model'],
+      active_conns: ['gw_memory'],
+      legend: [
+        { col: C.memory, label: 'Daily notes → distilled to MEMORY.md' },
+        { col: C.memory, label: 'Vector search + SQLite FTS5' },
+      ],
+    },
+    tree: new Set(['ws-memory', 'ws-memory-dir', 'ws-memory-today', 'ws-memory-prev', 'ws-dir', 'oc-memory', 'oc-memory-db', 'src-memory-sdk', 'src-memory-store', 'src-memory-search']),
+  },
+  3: {
+    diagram: {
+      ...SLIDE8_BASE,
+      active_nodes: ['gateway', 'model'],
+      active_conns: ['gw_model'],
+      legend: [{ col: C.gateway, label: 'Compaction — oldest turns summarized' }],
+    },
+    tree: new Set(['src-memory-sdk', 'src-memory-compact']),
+  },
+};
+
+// ── Slide 4 step sub-states ──────────────────────────────────────────────────
+let slide4ActiveStep = null;
+
+const SLIDE4_BASE = {
+  nodes: ['gateway', 'whatsapp', 'telegram', 'slack', 'queue', 'model'],
+  conns: ['gw_whatsapp', 'gw_telegram', 'gw_slack', 'gw_queue', 'gw_model'],
+};
+
+const SLIDE4_STEP_STATES = {
+  1: {
+    diagram: {
+      ...SLIDE4_BASE,
+      active_nodes: ['whatsapp', 'telegram', 'slack', 'gateway'],
+      active_conns: ['gw_whatsapp', 'gw_telegram', 'gw_slack'],
+      legend: [{ col: C.channels, label: 'Channel bridge normalises the message' }],
+    },
+    tree: new Set(['src-channels', 'src-channels-transport', 'src-channels-web', 'src-channels-plugins', 'extensions', 'ext-whatsapp', 'ext-telegram', 'ext-slack']),
+  },
+  2: {
+    diagram: {
+      ...SLIDE4_BASE,
+      active_nodes: ['gateway'],
+      active_conns: [],
+      legend: [{ col: C.gateway, label: 'Session resolution: main · group · isolated' }],
+    },
+    tree: new Set(['src-sessions', 'src-sessions-mgr', 'src-routing']),
+  },
+  3: {
+    diagram: {
+      ...SLIDE4_BASE,
+      active_nodes: ['gateway', 'queue'],
+      active_conns: ['gw_queue'],
+      legend: [{ col: C.gateway, label: 'Lane Queue — FIFO, one run per session' }],
+    },
+    tree: new Set(['src-sessions', 'src-sessions-lane']),
+  },
+  4: {
+    diagram: {
+      ...SLIDE4_BASE,
+      active_nodes: ['gateway', 'model'],
+      active_conns: ['gw_model'],
+      legend: [{ col: C.model, label: 'Agent Runtime — prompt assembly + agentic loop' }],
+    },
+    tree: new Set(['src-agents', 'src-agents-runner', 'src-agents-loop', 'src-bootstrap', 'src-bootstrap-builder']),
+  },
+};
+
 // ── State ───────────────────────────────────────────────────────────────────
 let currentSlide = 1;
 const totalSlides = SLIDE_STATES.length;
@@ -660,7 +913,9 @@ function renderTree(node, highlights, depth = 0) {
 
 // ── Render the full tree panel ────────────────────────────────────────────────
 function renderFileTree(slideIndex) {
-  const highlights = SLIDE_HIGHLIGHTS[slideIndex] || new Set();
+  const highlights = fileTreeHighlightsOverride !== null
+    ? fileTreeHighlightsOverride
+    : (SLIDE_HIGHLIGHTS[slideIndex] || new Set());
   const tree = activeTree === 'source' ? TREE_SOURCE : TREE_WORKSPACE;
 
   // Auto-expand ancestors of highlighted nodes
@@ -696,9 +951,172 @@ ftTabs.forEach(tab => {
   });
 });
 
+// ── Slide 11 summary step click handler ──────────────────────────────────────
+function applySlide11Step(step) {
+  const items = document.querySelectorAll('[data-slide="11"] .sf-item');
+
+  if (slide11ActiveStep === step) {
+    slide11ActiveStep = null;
+    fileTreeHighlightsOverride = null;
+    items.forEach(el => el.classList.remove('active'));
+    renderDiagram(SLIDE_STATES[10]);
+    renderFileTree(10);
+    return;
+  }
+
+  slide11ActiveStep = step;
+  fileTreeHighlightsOverride = SLIDE11_STEP_STATES[step].tree;
+
+  items.forEach(el => el.classList.toggle('active', Number(el.dataset.step) === step));
+  renderDiagram(SLIDE11_STEP_STATES[step].diagram);
+  renderFileTree(10);
+}
+
+// ── Slide 9 plugin click handler ─────────────────────────────────────────────
+function applySlide9Plugin(plugin) {
+  const items = document.querySelectorAll('[data-slide="9"] [data-plugin]');
+
+  if (slide9ActivePlugin === plugin) {
+    slide9ActivePlugin = null;
+    fileTreeHighlightsOverride = null;
+    items.forEach(el => el.classList.remove('active'));
+    renderDiagram(SLIDE_STATES[8]);
+    renderFileTree(8);
+    return;
+  }
+
+  slide9ActivePlugin = plugin;
+  fileTreeHighlightsOverride = SLIDE9_PLUGIN_STATES[plugin].tree;
+
+  items.forEach(el => el.classList.toggle('active', el.dataset.plugin === plugin));
+  renderDiagram(SLIDE9_PLUGIN_STATES[plugin].diagram);
+  renderFileTree(8);
+}
+
+// ── Slide 8 memory level click handler ──────────────────────────────────────
+function applySlide8Level(level) {
+  const levels = document.querySelectorAll('[data-slide="8"] .memory-level');
+
+  if (slide8ActiveLevel === level) {
+    slide8ActiveLevel = null;
+    fileTreeHighlightsOverride = null;
+    levels.forEach(el => el.classList.remove('active'));
+    renderDiagram(SLIDE_STATES[7]);
+    renderFileTree(7);
+    return;
+  }
+
+  slide8ActiveLevel = level;
+  fileTreeHighlightsOverride = SLIDE8_LEVEL_STATES[level].tree;
+
+  levels.forEach(el => el.classList.toggle('active', Number(el.dataset.level) === level));
+  renderDiagram(SLIDE8_LEVEL_STATES[level].diagram);
+  renderFileTree(7);
+}
+
+// ── Slide 4 step click handler ───────────────────────────────────────────────
+function applySlide4Step(step) {
+  const steps = document.querySelectorAll('[data-slide="4"] .flow-step');
+
+  if (slide4ActiveStep === step) {
+    // Toggle off — restore default slide 4 state
+    slide4ActiveStep = null;
+    fileTreeHighlightsOverride = null;
+    steps.forEach(el => el.classList.remove('active'));
+    renderDiagram(SLIDE_STATES[3]);
+    renderFileTree(3);
+    return;
+  }
+
+  slide4ActiveStep = step;
+  fileTreeHighlightsOverride = SLIDE4_STEP_STATES[step].tree;
+
+  steps.forEach(el => el.classList.toggle('active', Number(el.dataset.step) === step));
+  renderDiagram(SLIDE4_STEP_STATES[step].diagram);
+  renderFileTree(3);
+}
+
+// ── Slide 3 category click handler ──────────────────────────────────────────
+function applySlide3Category(category) {
+  const items = document.querySelectorAll('[data-slide="3"] [data-category]');
+
+  if (slide3ActiveCategory === category) {
+    // Toggle off — restore default slide 3 state
+    slide3ActiveCategory = null;
+    fileTreeHighlightsOverride = null;
+    items.forEach(el => el.classList.remove('active'));
+    renderDiagram(SLIDE_STATES[2]);
+    renderFileTree(2);
+    return;
+  }
+
+  slide3ActiveCategory = category;
+  fileTreeHighlightsOverride = SLIDE3_CATEGORY_STATES[category].tree;
+
+  items.forEach(el => el.classList.toggle('active', el.dataset.category === category));
+  renderDiagram(SLIDE3_CATEGORY_STATES[category].diagram);
+  renderFileTree(2);
+}
+
 // ── Go to slide ──────────────────────────────────────────────────────────────
 function goTo(n) {
   if (n < 1 || n > totalSlides) return;
+
+  // Clear slide 3 sub-state when leaving
+  if (currentSlide === 3 && n !== 3) {
+    slide3ActiveCategory = null;
+    fileTreeHighlightsOverride = null;
+    document.querySelectorAll('[data-slide="3"] [data-category]')
+      .forEach(el => el.classList.remove('active'));
+  }
+
+  // Clear slide 4 sub-state when leaving; reset steps when entering
+  if (currentSlide === 4 && n !== 4) {
+    slide4ActiveStep = null;
+    fileTreeHighlightsOverride = null;
+  }
+  if (n === 4) {
+    slide4ActiveStep = null;
+    fileTreeHighlightsOverride = null;
+    document.querySelectorAll('[data-slide="4"] .flow-step')
+      .forEach(el => el.classList.remove('active'));
+  }
+
+  // Clear slide 11 sub-state when leaving; reset steps when entering
+  if (currentSlide === 11 && n !== 11) {
+    slide11ActiveStep = null;
+    fileTreeHighlightsOverride = null;
+  }
+  if (n === 11) {
+    slide11ActiveStep = null;
+    fileTreeHighlightsOverride = null;
+    document.querySelectorAll('[data-slide="11"] .sf-item')
+      .forEach(el => el.classList.remove('active'));
+  }
+
+  // Clear slide 9 sub-state when leaving; reset plugins when entering
+  if (currentSlide === 9 && n !== 9) {
+    slide9ActivePlugin = null;
+    fileTreeHighlightsOverride = null;
+  }
+  if (n === 9) {
+    slide9ActivePlugin = null;
+    fileTreeHighlightsOverride = null;
+    document.querySelectorAll('[data-slide="9"] [data-plugin]')
+      .forEach(el => el.classList.remove('active'));
+  }
+
+  // Clear slide 8 sub-state when leaving; reset levels when entering
+  if (currentSlide === 8 && n !== 8) {
+    slide8ActiveLevel = null;
+    fileTreeHighlightsOverride = null;
+  }
+  if (n === 8) {
+    slide8ActiveLevel = null;
+    fileTreeHighlightsOverride = null;
+    document.querySelectorAll('[data-slide="8"] .memory-level')
+      .forEach(el => el.classList.remove('active'));
+  }
 
   // Hide old slide
   document.querySelector('.slide.active')?.classList.remove('active');
@@ -732,8 +1150,6 @@ function goTo(n) {
   }
   renderFileTree(n - 1);
 
-  // Animate flow steps on slide 4
-  if (n === 4) animateFlowSteps();
 }
 
 // ── Animate flow steps (slide 4) ────────────────────────────────────────────
@@ -784,6 +1200,31 @@ hint.className = 'key-hint';
 hint.textContent = '← → arrow keys';
 document.body.appendChild(hint);
 setTimeout(() => { hint.style.opacity = '0'; hint.style.transition = 'opacity 1s'; }, 4000);
+
+// ── Slide 3 category listeners ───────────────────────────────────────────────
+document.querySelectorAll('[data-slide="3"] [data-category]').forEach(el => {
+  el.addEventListener('click', () => applySlide3Category(el.dataset.category));
+});
+
+// ── Slide 4 step listeners ───────────────────────────────────────────────────
+document.querySelectorAll('[data-slide="4"] .flow-step').forEach(el => {
+  el.addEventListener('click', () => applySlide4Step(Number(el.dataset.step)));
+});
+
+// ── Slide 11 summary step listeners ──────────────────────────────────────────
+document.querySelectorAll('[data-slide="11"] .sf-item').forEach(el => {
+  el.addEventListener('click', () => applySlide11Step(Number(el.dataset.step)));
+});
+
+// ── Slide 9 plugin listeners ──────────────────────────────────────────────────
+document.querySelectorAll('[data-slide="9"] [data-plugin]').forEach(el => {
+  el.addEventListener('click', () => applySlide9Plugin(el.dataset.plugin));
+});
+
+// ── Slide 8 memory level listeners ───────────────────────────────────────────
+document.querySelectorAll('[data-slide="8"] .memory-level').forEach(el => {
+  el.addEventListener('click', () => applySlide8Level(Number(el.dataset.level)));
+});
 
 // ── Init ─────────────────────────────────────────────────────────────────────
 buildDots();

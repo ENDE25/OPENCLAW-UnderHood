@@ -319,6 +319,41 @@ code {
 .point-dot.accent-tools    { background: var(--col-tools);    box-shadow: 0 0 5px var(--col-tools); }
 .point-dot.accent-memory   { background: var(--col-memory);   box-shadow: 0 0 5px var(--col-memory); }
 
+/* Slide 3 — interactive category items */
+[data-slide="3"] [data-category] {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  transition: background 0.15s, color 0.15s;
+}
+[data-slide="3"] [data-category]:hover {
+  background: rgba(255,255,255,0.04);
+}
+[data-slide="3"] [data-category].active {
+  color: var(--text-primary);
+}
+[data-slide="3"] [data-category="channels"].active { background: rgba(251,146,60,0.10); }
+[data-slide="3"] [data-category="control"].active  { background: rgba(244,114,182,0.10); }
+[data-slide="3"] [data-category="nodes"].active    { background: rgba(52,211,153,0.10); }
+
+/* Slide 9 — interactive plugin items */
+[data-slide="9"] [data-plugin] {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  transition: background 0.15s, color 0.15s;
+}
+[data-slide="9"] [data-plugin]:hover {
+  background: rgba(255,255,255,0.04);
+}
+[data-slide="9"] [data-plugin].active { color: var(--text-primary); }
+[data-slide="9"] [data-plugin="skills"].active    { background: rgba(244,114,182,0.10); }
+[data-slide="9"] [data-plugin="channels"].active  { background: rgba(251,146,60,0.10); }
+[data-slide="9"] [data-plugin="providers"].active { background: rgba(251,191,36,0.10); }
+[data-slide="9"] [data-plugin="memory"].active    { background: rgba(129,140,248,0.10); }
+
 .meta {
   font-size: 12px !important;
   color: var(--text-muted) !important;
@@ -342,6 +377,11 @@ code {
   border: 1px solid transparent;
   transition: all .2s ease;
   opacity: .45;
+  cursor: pointer;
+}
+.flow-step:hover {
+  opacity: .7;
+  background: rgba(255,255,255,0.03);
 }
 .flow-step.active {
   opacity: 1;
@@ -459,6 +499,15 @@ code {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.memory-level:hover {
+  background: var(--bg-raised);
+}
+.memory-level.active {
+  background: rgba(129,140,248,0.08);
+  border-color: rgba(129,140,248,0.35);
 }
 .level-num {
   font-family: var(--font-mono);
@@ -495,6 +544,17 @@ code {
   border: 1px solid var(--border-mid);
   border-radius: 4px;
   color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.sf-item:hover {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+}
+.sf-item.active {
+  background: rgba(239,68,68,0.08);
+  border-color: rgba(239,68,68,0.30);
+  color: var(--text-primary);
 }
 .sf-arrow {
   color: var(--text-muted);
